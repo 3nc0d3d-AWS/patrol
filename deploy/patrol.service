@@ -1,0 +1,12 @@
+[Unit]
+Description=patrol — health checks + auto-remediation (one-shot)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+# Adjust these paths to your install.
+WorkingDirectory=/opt/patrol
+ExecStart=/opt/patrol/.venv/bin/python -m patrol /etc/patrol/patrol.yaml --apply
+# Run as a user with permission to perform your remediations.
+User=root

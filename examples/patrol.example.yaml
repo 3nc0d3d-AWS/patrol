@@ -1,0 +1,30 @@
+# Copy to patrol.yaml and edit for your environment.
+# Run `patrol patrol.yaml` for a safe dry-run; add --apply to act.
+
+interval: 30            # seconds between cycles in --loop mode
+
+targets:
+  - name: nginx
+    check:
+      type: command
+      command: "systemctl is-active --quiet nginx"
+    remediation:
+      command: "systemctl restart nginx"
+      max_attempts: 3
+      cooldown_seconds: 120
+
+  - name: api-health
+    check:
+      type: http
+      url: "http://localhost:8000/health"
+      expect_status: 200
+    remediation:
+      command: "docker restart api"
+      max_attempts: 2
+      cooldown_seconds: 60
+
+  - name: postgres-port
+    check:
+      type: port
+      host: "127.0.0.1"
+      port: 5432
